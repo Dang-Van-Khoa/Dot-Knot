@@ -7,13 +7,13 @@ public class LevelData
 {
     public int level;
     public int edges;
-    public float cellsize => edges / 2.5f;
+    public float cellsize => 10f / edges;
     public List<int[]> pointAcross;
 
     public LevelData(TextAsset textData)
     {
-        Debug.Log(textData.ToString().Split()[0]);
-        var l = textData.ToString().Split()[0];
+        Debug.Log(textData.ToString().Split()[100]);
+        var l = textData.ToString().Split()[100];
         
         var levelAndEdges = l.Split(",,;")[0];
         level = int.Parse(levelAndEdges.Split(",")[0]);

@@ -13,13 +13,12 @@ public class GamePlayControoler : MonoBehaviour
     {
         var l = new LevelData(textData);
         var grid = new Grid(l.edges, l.edges, l.cellsize, Vector2.one * -(l.edges * l.cellsize / 2f), DrawLineGrid);
-
-        var XcellSize = 1; // can mo rong size
-        for (int i = 0; i < 2; i++)
+        
+        for (int i = 0; i < l.edges; i++)
         {
-            for (int j = 0; j < 2; j++)
+            for (int j = 0; j < l.edges; j++)
             {
-                var c = Instantiate(circle, new Vector2(i - l.cellsize / 2f, j - l.cellsize / 2f), quaternion.identity, transform);
+                var c = Instantiate(circle, new Vector2(i * l.cellsize -(l.edges * l.cellsize / 2f) + l.cellsize / 2f, j * l.cellsize -(l.edges * l.cellsize / 2f) + l.cellsize / 2f), quaternion.identity, transform);
                 c.Show();
             }
         }
