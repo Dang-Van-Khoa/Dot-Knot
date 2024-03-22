@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: c6cec414e84ff3c4d813f958abbe6ba1
+timeCreated: 1711037975
+licenseType: Free
+TrueTypeFontImporter:
+  serializedVersion: 4
+  externalObjects: {}
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - San Francisco Text
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 435e966447b4f89448aa9bb65e1d8f4d, type: 3}
+  customCharacters:
+  fontRenderingMode: 0
+  output:
+    hasEmptyFontData: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:

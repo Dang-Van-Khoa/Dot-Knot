@@ -1,0 +1,32 @@
+fileFormatVersion: 2
+guid: c91672f22c12ec645aefcbb56f94b0f0
+timeCreated: 1711037975
+licenseType: Free
+TrueTypeFontImporter:
+  serializedVersion: 4
+  externalObjects: {}
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Josefin Sans
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 864ec5d222912a34f881040064fed00c, type: 3}
+  - {fileID: 12800000, guid: ceacf07982d3f5e429801cc6c002a185, type: 3}
+  - {fileID: 12800000, guid: 45739138cc6dc234e929b3efc03473f1, type: 3}
+  - {fileID: 12800000, guid: c61443ce03850b1458c4afda0b5e0c90, type: 3}
+  - {fileID: 12800000, guid: 9d6d749579eaef648a0736efd7b6216e, type: 3}
+  - {fileID: 12800000, guid: 7c477b326e5a7e0428f70f3931b7b59e, type: 3}
+  - {fileID: 12800000, guid: 7e988d1cd5843154b97381fef3e8362d, type: 3}
+  customCharacters:
+  fontRenderingMode: 0
+  output:
+    hasEmptyFontData: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:
