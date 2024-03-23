@@ -9,7 +9,7 @@ public class Grid
     private Vector3 originPosition;
     private int[,] gridArray;
 
-    public Grid(int width, int height, float cellSize, Vector3 originPosition, Action<Vector3[]> draw)
+    public Grid(int width, int height, float cellSize, Vector3 originPosition)
     {
         this.width = width;
         this.height = height;
@@ -17,7 +17,10 @@ public class Grid
         this.originPosition = originPosition;
 
         gridArray = new int[width, height];
+    }
 
+    public void DrawGrid(Action<Vector3[]> draw)
+    {
         for (int x = 0; x < gridArray.GetLength(0); x++)
         {
             for (int y = 0; y < gridArray.GetLength(1); y++)
@@ -29,7 +32,6 @@ public class Grid
         draw.Invoke(new[]{GetPosition(0, height), GetPosition(width, height)});
         draw.Invoke(new[]{GetPosition(width, 0), GetPosition(width, height)});
     }
-
     private Vector3 GetPosition(int x, int y)
     {
         return new Vector3(x, y) * cellSize + originPosition;
