@@ -22,6 +22,7 @@ public class GamePlayControoler : MonoBehaviour
     private void Start()
     {
         _gameModel.baseLines = new List<BaseLine>();
+        _gameModel.baseDots = new List<BaseDot>();
         _levelData = new LevelData(textData);
         var grid = new Grid(_levelData.edges, _levelData.edges, _levelData.cellsize, Vector2.one * -(_levelData.edges * _levelData.cellsize / 2f));
         grid.DrawGrid(DrawLineGrid);
@@ -56,19 +57,13 @@ public class GamePlayControoler : MonoBehaviour
         var line = _gameModel.baseLines.Find(b => b.Id == dotData.id);
         if (line != null)
         {
-            line.SetPositionLine(dotData, typeAction, _cells, (id) =>
-            {
-                _cells.Find(c => c.id == id).isSetLine = true;
-            });
+            line.SetPositionLine(dotData, typeAction, _cells);
         }
         else
         {
             var lineOnj = Instantiate(lineConnect, transform);
-            lineOnj.ShowLine(dotData, _levelData.cellsize / 2);
-            lineOnj.SetPositionLine(dotData, typeAction, _cells, (id) =>
-            {
-                _cells.Find(c => c.id == id).isSetLine = true;
-            });
+            lineOnj.ShowLine(dotData, _cells, _levelData.cellsize / 4);
+            lineOnj.SetPositionLine(dotData, typeAction, _cells);
         }
     }
 
@@ -97,8 +92,6 @@ public class GamePlayControoler : MonoBehaviour
         if(Input.GetMouseButtonDown(0))
         {
             var mouseWorldPos = (Vector2)camera.ScreenToWorldPoint(Input.mousePosition);
-            Debug.Log(mouseWorldPos);
-            var min = _cells.Min(c => Vector3.Distance(c.pos, mouseWorldPos));
             float dismin = 100;
             var id = -1;
             foreach (var c in _cells)
@@ -107,7 +100,6 @@ public class GamePlayControoler : MonoBehaviour
                 if (!(dis < dismin)) continue;
                 dismin = dis;
                 id = c.id;
-                Debug.Log(c.id);
             }
             if(dismin > _levelData.cellsize * Mathf.Sqrt(2) / 2) return;
             Debug.Log($"min id: {id}");

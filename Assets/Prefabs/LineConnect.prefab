@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4843796160593660217}
   - component: {fileID: 4843796160593660216}
   - component: {fileID: 5913076540773724228}
+  - component: {fileID: 491428704276579828}
   m_Layer: 0
   m_Name: LineConnect
   m_TagString: Untagged
@@ -144,3 +145,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8232ab6570f44532bf6afee19f6680c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!64 &491428704276579828
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4843796160593660218}
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  serializedVersion: 4
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 0}

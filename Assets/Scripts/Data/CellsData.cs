@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class CellsData
@@ -15,10 +16,20 @@ public class CellsData
             {
                 var posCell = new Vector2(j * l.cellsize - (l.edges * l.cellsize / 2f) + l.cellsize / 2f,
                     i * l.cellsize - (l.edges * l.cellsize / 2f)+ l.cellsize / 2f);
-                var cell = new Cell(id, posCell);
+                var cell = new Cell(id, posCell, l.cellsize, CellIsDot(id, l.pointAcross));
                 cells.Add(cell);
                 id++;
             }
         }
+    }
+
+    private bool CellIsDot(int idCell, List<PointAcross> pointAcross)
+    {
+        foreach (var p in pointAcross)
+        {
+            return idCell == p.points.First() || idCell == p.points.Last();
+        }
+
+        return false;
     }
 }
