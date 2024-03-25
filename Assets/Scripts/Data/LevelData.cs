@@ -11,9 +11,9 @@ public class LevelData
     public List<PointAcross> pointAcross;
     private string[] color = new[] {"#69FF53", "#F8FF34", "#B6FF33", "#FFE833", "#FFC633", "#FF9E33", "#FF7833",  "#FF4033","#FF3381","#FF33D4", "#C433FF","#8433FF","#4333FF","#337BFF","#33CBFF","#33FFE5" };
 
-    public LevelData(TextAsset textData)
+    public LevelData(TextAsset textData, int levelShow)
     {
-        var l = textData.ToString().Split()[0];
+        var l = textData.ToString().Split()[levelShow];
         
         var levelAndEdges = l.Split(",,;")[0];
         level = int.Parse(levelAndEdges.Split(",")[0]);
