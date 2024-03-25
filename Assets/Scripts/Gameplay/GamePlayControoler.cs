@@ -16,19 +16,40 @@ public class GamePlayControoler : MonoBehaviour
     [SerializeField] private TextMeshPro txt;
     
     private readonly GameModel _gameModel = GameModel.Instance;
+    private readonly WinGameSignals _winGameSignals = Signals.Get<WinGameSignals>();
 
     private List<Cell> _cells;
     private LevelData _levelData;
     private void Start()
     {
+        ShowLevel();
+    }
+
+    private void ShowLevel()
+    {
         _gameModel.baseLines = new List<BaseLine>();
         _gameModel.baseDots = new List<BaseDot>();
-        _levelData = new LevelData(textData);
+        _levelData = new LevelData(textData, _gameModel.LevelShow);
         var grid = new Grid(_levelData.edges, _levelData.edges, _levelData.cellsize, Vector2.one * -(_levelData.edges * _levelData.cellsize / 2f));
         grid.DrawGrid(DrawLineGrid);
 
         AddCell(_levelData);
         ShowDot(_levelData);
+    }
+
+    private void OnEnable()
+    {
+        _winGameSignals.AddListener(OnWinGame);
+    }
+
+    private void OnDisable()
+    {
+        _winGameSignals.RemoveListener(OnWinGame);
+    }
+
+    private void OnWinGame()
+    {
+        
     }
 
     private void ShowDot(LevelData levelData)
@@ -71,12 +92,12 @@ public class GamePlayControoler : MonoBehaviour
     {
         var cellData = new CellsData(l);
         _cells = cellData.cells;
-        // foreach (var c in _cells)
-        // {
-        //     var t = Instantiate(txt,  c.pos, Quaternion.identity, transform);
-        //     t.Show();
-        //     t.SetText(c.id.ToString());
-        // }
+        foreach (var c in _cells)
+        {
+            // var t = Instantiate(txt,  c.pos, Quaternion.identity, transform);
+            // t.Show();
+            // t.SetText(c.isDot.ToString());
+        }
     }
 
     private void DrawLineGrid(Vector3[] pos)

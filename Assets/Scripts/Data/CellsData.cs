@@ -27,7 +27,8 @@ public class CellsData
     {
         foreach (var p in pointAcross)
         {
-            return idCell == p.points.First() || idCell == p.points.Last();
+            if (p.points.First() == idCell) return true;
+            if (p.points.Last() == idCell) return true;
         }
 
         return false;
