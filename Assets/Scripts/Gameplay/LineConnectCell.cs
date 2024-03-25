@@ -24,7 +24,6 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     {
         if(CheckCellIsConnectAfterConnectDot()) return;
         FindCellSetLine(_dotData, _cells);
-        CheckCellHasLineConnect();
     }
     
     private void OnMouseExit()
@@ -80,7 +79,6 @@ public class LineConnectCell : MonoBehaviour, BaseLine
             case TypeAction.Drag:
                 if(CheckCellIsConnectAfterConnectDot()) return;
                 FindCellSetLine(dotData, cells);
-                CheckCellHasLineConnect();
                 break;
             case TypeAction.Exit:
                 var idDisMin = FindIdDisMin(cells);
@@ -136,14 +134,13 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         }
     }
 
-    private void CheckCellHasLineConnect()
+    private void CheckCellHasLineConnect(int idDisMin)
     {
         foreach (var b in _gameModel.baseLines.Where(b => !ReferenceEquals(b, this)))
         {
-            var idDisMin = FindIdDisMin(_cells);
             if (b.CellAcross.Find(c => c.id == idDisMin) != null)
             {
-                Debug.Log(idDisMin);
+                Debug.Log($"CheckCellHasLineConnect: {idDisMin}");
                 b.CutLineConnect(idDisMin, b.CellAcross, true);
                 b.isConnect = false;
             }
@@ -180,7 +177,10 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     private void AddLineConnect(List<Cell> cells, int idDisMin)
     {
         if(!CellAcross.Contains(cells.Find(c => c.id == idDisMin)))
+        {
+            CheckCellHasLineConnect(idDisMin);
             CellAcross.Add(cells.Find(c => c.id == idDisMin));
+        }
         _lr.positionCount = CellAcross.Count;
         _lr.SetPosition(_lr.positionCount - 1, cells.Find(c => c.id == idDisMin).pos);
     }
@@ -188,10 +188,10 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     public void CutLineConnect(int idDisMin, List<Cell> cellAcross, bool isLineCutLine = false)
     {
         var index = cellAcross.IndexOf(cellAcross.Find(c => c.id == idDisMin));
-        if(index == cellAcross.Count - 1) return;
+        if(index == cellAcross.Count - 1 && !isLineCutLine) return;
         cellAcross.RemoveRange(isLineCutLine? index : index + 1, isLineCutLine? cellAcross.Count - index : cellAcross.Count - index - 1);
         _lr.positionCount = cellAcross.Count;
-        
+        Debug.Log($"CheckCellHasLineConnect CutLineConnect: {idDisMin}");
         SetMeshLine();
     }
 
