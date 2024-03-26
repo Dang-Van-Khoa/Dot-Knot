@@ -24,7 +24,6 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     {
         if(CheckCellIsConnectAfterConnectDot()) return;
         FindCellSetLine(_dotData, _cells);
-        CheckCellHasLineConnect();
     }
     
     private void OnMouseExit()
@@ -80,7 +79,6 @@ public class LineConnectCell : MonoBehaviour, BaseLine
             case TypeAction.Drag:
                 if(CheckCellIsConnectAfterConnectDot()) return;
                 FindCellSetLine(dotData, cells);
-                CheckCellHasLineConnect();
                 break;
             case TypeAction.Exit:
                 var idDisMin = FindIdDisMin(cells);
@@ -112,9 +110,10 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     {
         var mouseWorldPos = Camera.main != null ? (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition) : Vector2.zero;
         var idDisMin = FindIdDisMin(cells);
-        var disMin = Vector3.Distance(cells[idDisMin].pos, mouseWorldPos);;
+        var disMin = Vector3.Distance(CellAcross.Last().pos, mouseWorldPos);
         
         if(disMin > dotData.cell.cellSize * Mathf.Sqrt(2) / 2) return;
+        Debug.Log(disMin);
         if (CellAcross.Find(c => c.id == idDisMin) != null)
         {
             CutLineConnect(idDisMin, CellAcross);
@@ -135,14 +134,13 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         }
     }
 
-    private void CheckCellHasLineConnect()
+    private void CheckCellHasLineConnect(int idDisMin)
     {
         foreach (var b in _gameModel.baseLines.Where(b => !ReferenceEquals(b, this)))
         {
-            var idDisMin = FindIdDisMin(_cells);
             if (b.CellAcross.Find(c => c.id == idDisMin) != null)
             {
-                Debug.Log(idDisMin);
+                Debug.Log($"CheckCellHasLineConnect: {idDisMin}");
                 b.CutLineConnect(idDisMin, b.CellAcross, true);
                 b.isConnect = false;
             }
@@ -163,15 +161,13 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         {
             idFindDisMin = FindIdMinLastSecondLine(lId, idDisMin);
             lId.Add(idFindDisMin);
-            Debug.Log($"id dis min AddLineConnect FindIdMinLastSecondLine: {idFindDisMin} : {idDisMin}");
         }
-        Debug.Log($"id dis min minAddLineConnect: {idFindDisMin} : {idDisMin}");
+
+        if (lId.Last() != idDisMin) return false;
         CutLineConnect(CellAcross[^2].id, CellAcross);
         lId.Remove(lId.First());
-        Debug.Log("id dis min AddLineConnect:" + string.Join(",", lId));
         foreach (var l in lId)
         {
-            Debug.Log($"id dis min AddLineConnect: {l}");
             AddLineConnect(_cells, l);
         }
 
@@ -181,7 +177,10 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     private void AddLineConnect(List<Cell> cells, int idDisMin)
     {
         if(!CellAcross.Contains(cells.Find(c => c.id == idDisMin)))
+        {
+            CheckCellHasLineConnect(idDisMin);
             CellAcross.Add(cells.Find(c => c.id == idDisMin));
+        }
         _lr.positionCount = CellAcross.Count;
         _lr.SetPosition(_lr.positionCount - 1, cells.Find(c => c.id == idDisMin).pos);
     }
@@ -189,11 +188,10 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     public void CutLineConnect(int idDisMin, List<Cell> cellAcross, bool isLineCutLine = false)
     {
         var index = cellAcross.IndexOf(cellAcross.Find(c => c.id == idDisMin));
-        if(index == cellAcross.Count - 1) return;
-        Debug.Log($"CutLineConnect: {index} : {cellAcross.Count}");
+        if(index == cellAcross.Count - 1 && !isLineCutLine) return;
         cellAcross.RemoveRange(isLineCutLine? index : index + 1, isLineCutLine? cellAcross.Count - index : cellAcross.Count - index - 1);
         _lr.positionCount = cellAcross.Count;
-        
+        Debug.Log($"CheckCellHasLineConnect CutLineConnect: {idDisMin}");
         SetMeshLine();
     }
 
@@ -228,12 +226,25 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         {
             cell = cell.Where(c => c.id != il);
         });
+        var cellDisMin = new List<Cell>();
         foreach (var c in cell)
         {
             var dis = Vector3.Distance(c.pos, _cells.Find(ce => ce.id == idLastSecondLine.Last()).pos);
-            if (!(dis < disMin) && !(dis < Vector3.Distance(_cells.Find(ce => ce.id == idLastSecondLine.Last()).pos, _cells.Find(ce => ce.id == idDisMin).pos))) continue;
-            disMin = dis;
-            id = c.id;
+            if ((dis <= disMin))
+            {
+                disMin = dis;
+                cellDisMin.Add(c);
+            }
+        }
+        
+        foreach (var c in cellDisMin)
+        {
+            var dis = Vector3.Distance(c.pos, _cells.Find(ce => ce.id == idDisMin).pos);
+            if (dis < Vector3.Distance(_cells.Find(ce => ce.id == idLastSecondLine.Last()).pos,
+                    _cells.Find(ce => ce.id == idDisMin).pos))
+            {
+                id = c.id;
+            }
         }
         return id;
     }
