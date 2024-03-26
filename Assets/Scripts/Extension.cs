@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public static class Extension
 {
@@ -66,5 +68,27 @@ public static class Extension
     {
         yield return new WaitForSeconds(delay);
         cb.Invoke();
+    }
+
+    public static void DestroyChildrenActive(this Transform trans)
+    {
+        foreach (var t in trans)
+        {
+            if(((Transform) t).gameObject.activeSelf)
+                Object.Destroy(((Transform) t).gameObject);
+        }
+    }
+
+    public static void ChangeAlpha(this SpriteRenderer s, float f)
+    {
+        var c = s.color;
+        c.a = f;
+        s.color = c;
+    }
+    
+    public static T Cast<T>(this MonoBehaviour mono) where T : class
+    {
+        var t = mono as T;
+        return t;
     }
 }

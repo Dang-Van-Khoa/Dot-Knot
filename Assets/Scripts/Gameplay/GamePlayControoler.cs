@@ -12,7 +12,7 @@ public class GamePlayControoler : MonoBehaviour
     [SerializeField] private TextAsset textData;
     [SerializeField] private TextAsset textDataTutorial;
     [SerializeField] private LineRenderer lr;
-    [SerializeField] private Camera camera;
+    [SerializeField] private new Camera camera;
     [SerializeField] private TextMeshPro txt;
     
     private readonly GameModel _gameModel = GameModel.Instance;
@@ -20,16 +20,13 @@ public class GamePlayControoler : MonoBehaviour
 
     private List<Cell> _cells;
     private LevelData _levelData;
-    private void Start()
-    {
-        ShowLevel();
-    }
 
-    private void ShowLevel()
+    private void ShowLevel(int levelShow)
     {
         _gameModel.baseLines = new List<BaseLine>();
         _gameModel.baseDots = new List<BaseDot>();
-        _levelData = new LevelData(textData, _gameModel.LevelShow);
+        _gameModel.LevelShow = levelShow;
+        _levelData = new LevelData(textData, levelShow);
         var grid = new Grid(_levelData.edges, _levelData.edges, _levelData.cellsize, Vector2.one * -(_levelData.edges * _levelData.cellsize / 2f));
         grid.DrawGrid(DrawLineGrid);
 
@@ -49,7 +46,19 @@ public class GamePlayControoler : MonoBehaviour
 
     private void OnWinGame()
     {
-        
+        PopupManager.OpenPopup(PopupId.CompletionPopup, view =>
+        {
+            var p = view.Cast<LevelComplete>();
+            p.Confirm(NextLevel);
+            p.Close(NextLevel);
+        });
+    }
+
+    private void NextLevel()
+    {
+        _gameModel.LevelShow++;
+        transform.DestroyChildrenActive();
+        ShowLevel(_gameModel.LevelShow);
     }
 
     private void ShowDot(LevelData levelData)
@@ -63,12 +72,12 @@ public class GamePlayControoler : MonoBehaviour
 
             var dotOne = new DotData(d.id, cellDotStart, d.color);
             var dotTwo = new DotData(d.id, cellDotEnd, d.color);
-            objDotStart.ShowDot(dotOne, DrawLine);
-            objDotEnd.ShowDot(dotTwo, DrawLine);
+            objDotStart.SetDot(dotOne, DrawLine);
+            objDotEnd.SetDot(dotTwo, DrawLine);
             this.WaitTimeout(() =>
             {
-                objDotStart.Show();
-                objDotEnd.Show();
+                objDotStart.ShowDot();
+                objDotEnd.ShowDot();
             }, d.id / 10f);
         }
     }
@@ -108,22 +117,22 @@ public class GamePlayControoler : MonoBehaviour
         line.Show();
     }
 
-    private void Update()
-    {
-        if(Input.GetMouseButtonDown(0))
-        {
-            var mouseWorldPos = (Vector2)camera.ScreenToWorldPoint(Input.mousePosition);
-            float dismin = 100;
-            var id = -1;
-            foreach (var c in _cells)
-            {
-                var dis = Vector3.Distance(c.pos, mouseWorldPos);
-                if (!(dis < dismin)) continue;
-                dismin = dis;
-                id = c.id;
-            }
-            if(dismin > _levelData.cellsize * Mathf.Sqrt(2) / 2) return;
-            Debug.Log($"min id: {id}");
-        }
-    }
+    // private void Update()
+    // {
+    //     if(Input.GetMouseButtonDown(0))
+    //     {
+    //         var mouseWorldPos = (Vector2)camera.ScreenToWorldPoint(Input.mousePosition);
+    //         float dismin = 100;
+    //         var id = -1;
+    //         foreach (var c in _cells)
+    //         {
+    //             var dis = Vector3.Distance(c.pos, mouseWorldPos);
+    //             if (!(dis < dismin)) continue;
+    //             dismin = dis;
+    //             id = c.id;
+    //         }
+    //         if(dismin > _levelData.cellsize * Mathf.Sqrt(2) / 2) return;
+    //         Debug.Log($"min id: {id}");
+    //     }
+    // }
 }

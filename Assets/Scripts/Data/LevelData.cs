@@ -25,7 +25,9 @@ public class LevelData
         {
             var i = Random.Range(0, 3);
             var points = a.Split(",").Select(int.Parse).ToArray();
-            var c = new Color(Random.Range(i == 0 ? 0.3f : 0f, 1f),Random.Range(i == 1 ? 0.3f : 0f, 1f),Random.Range(i == 2 ? 0.3f : 0f, 1f), 1f);
+            var startRangeColorOne = 0.3f + (0.6f / (id + 1));
+            var startRangeColorTwo = 0f;
+            var c = new Color(Random.Range(i == 0 ? startRangeColorOne : startRangeColorTwo, 1f),Random.Range(i == 1 ? startRangeColorOne : startRangeColorTwo, 1f),Random.Range(i == 2 ? startRangeColorOne : startRangeColorTwo, 1f), 1f);
             var p = new PointAcross(id, points, c);
             pointAcross.Add(p);
             id++;

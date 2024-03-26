@@ -29,10 +29,13 @@ public class AnimPopup : MonoBehaviour
     
     public void OnClose()
     {
+        _mainSequence?.Kill();
         content.localScale = Vector3.one * endSize;
+        _mainSequence = DOTween.Sequence();
+        
         canvasGroup.alpha = 1;
-        _mainSequence.Append(content.DOScale(middleSize, secondTime))
+        _mainSequence.Append(content.DOScale(middleSize, firstTime))
             .Append(content.DOScale(startSize + 0.1f, firstTime))
-            .Join(canvasGroup.DOFade(0, firstTime));
+        .Join(canvasGroup.DOFade(0, firstTime)).AppendCallback(gameObject.Hide);
     }
 }

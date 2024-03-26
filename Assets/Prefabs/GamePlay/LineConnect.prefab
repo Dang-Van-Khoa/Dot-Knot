@@ -74,7 +74,7 @@ LineRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 1211618567
   m_SortingLayer: 1
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_Positions:
   - {x: 0, y: 0, z: 0}
   - {x: 0, y: 0, z: 1}
@@ -145,6 +145,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8232ab6570f44532bf6afee19f6680c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  square: {fileID: 9106080875451435376, guid: 803e796e668b63640ba2762bf1333767, type: 3}
 --- !u!64 &491428704276579828
 MeshCollider:
   m_ObjectHideFlags: 0

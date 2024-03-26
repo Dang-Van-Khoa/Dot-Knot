@@ -2,18 +2,25 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class LineConnectCell : MonoBehaviour, BaseLine
 {
+    [SerializeField] private SpriteRenderer square;
     private readonly GameModel _gameModel = GameModel.Instance;
     private LineRenderer _lr;
     private MeshCollider _meshCollider;
     private static readonly int Color1 = Shader.PropertyToID("_Color");
     private List<Cell> _cells;
     private DotData _dotData;
-
+    private const int NotFoundIdMin = -1;
     private void OnMouseDown()
     {
+        foreach (var bd in _gameModel.baseDots.Where(bd => bd.IdDot == _dotData.id))
+        {
+            bd.AnimDot(TypeAction.Down);
+        }
+        
         var idDisMin = FindIdDisMin(_cells);
         CutLineConnect(idDisMin, CellAcross);
         if(_cells[FindIdDisMin(_cells)].isDot) return;
@@ -22,32 +29,35 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     
     private void OnMouseDrag()
     {
+        HideAllSquare();
         if(CheckCellIsConnectAfterConnectDot()) return;
-        FindCellSetLine(_dotData, _cells);
+        FindCellSetLine(_cells);
+        SetMeshLine();
     }
     
-    private void OnMouseExit()
+    private void OnMouseUp()
     {
-        var idDisMin = FindIdDisMin(_cells);
-        if (_cells[idDisMin].isDot && idDisMin != _dotData.cell.id && _dotData.id == _gameModel.baseDots.Find(bd => bd.IdCell == idDisMin).IdDot)
+        foreach (var bd in _gameModel.baseDots.Where(bd => bd.IdDot == _dotData.id))
         {
-            isConnect = true;
+            bd.AnimDot(TypeAction.Up);
         }
-        else
-        {
-            isConnect = false;
-        }
+        isConnect = CellAcross.Last().isDot && CellAcross.Last().id != _dotData.cell.id && _dotData.id == _gameModel.baseDots.Find(bd => bd.IdCell == CellAcross.Last().id).IdDot;
         
         if(_gameModel.baseLines.Count(bl => bl.isConnect) >= _gameModel.baseDots.Count / 2)
         {
             Signals.Get<WinGameSignals>().Dispatch();
+        }
+        if(CellAcross.Count <= 1)
+            HideAllSquare();
+        else
+        {
+            UpdateSquareInLine(CellAcross);
         }
     }
 
     public void ShowLine(DotData dotData, List<Cell> cells, float width)
     {
         _cells = cells;
-        _dotData = dotData;
         _lr = GetComponent<LineRenderer>();
         _meshCollider = GetComponent<MeshCollider>();
         CellAcross = new List<Cell>();
@@ -57,6 +67,7 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         _lr.endColor = dotData.color;
         _gameModel.baseLines.Add(this);
         _lr.widthMultiplier = width;
+        square.transform.localScale = Vector3.one * dotData.cell.cellSize;
     }
 
     public void SetPositionLine(DotData dotData, TypeAction typeAction, List<Cell> cells)
@@ -64,11 +75,14 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         switch (typeAction)
         {
             case TypeAction.Down:
+                _dotData = dotData;
                 foreach (var bl in _gameModel.baseLines.Where(bl => bl.Id == dotData.id))
                 {
                     bl.CellAcross.Clear();
+                    UpdateSquareInLine(bl.CellAcross);
                 }
                 CellAcross.Add(dotData.cell);
+                
                 _lr.positionCount = CellAcross.Count;
                 _lr.SetPosition(_lr.positionCount - 1, dotData.cell.pos);
                 foreach (var bd in  _gameModel.baseDots.Where(b => b.IdDot == dotData.id))
@@ -77,22 +91,22 @@ public class LineConnectCell : MonoBehaviour, BaseLine
                 }
                 break;
             case TypeAction.Drag:
+                HideAllSquare();
                 if(CheckCellIsConnectAfterConnectDot()) return;
-                FindCellSetLine(dotData, cells);
+                FindCellSetLine(cells);
                 break;
-            case TypeAction.Exit:
-                var idDisMin = FindIdDisMin(cells);
-                if (cells[idDisMin].isDot && idDisMin != dotData.cell.id && dotData.id == _gameModel.baseDots.Find(bd => bd.IdCell == idDisMin).IdDot)
-                {
-                    isConnect = true;
-                }
-                else
-                {
-                    isConnect = false;
-                }
+            case TypeAction.Up:
+                isConnect = CellAcross.Last().isDot && CellAcross.Last().id != dotData.cell.id && dotData.id == _gameModel.baseDots.Find(bd => bd.IdCell == CellAcross.Last().id).IdDot;
+                
                 if(_gameModel.baseLines.Count(bl => bl.isConnect) >= _gameModel.baseDots.Count / 2)
                 {
                     Signals.Get<WinGameSignals>().Dispatch();
+                }
+                if(CellAcross.Count <= 1)
+                    HideAllSquare();
+                else
+                {
+                    UpdateSquareInLine(CellAcross);
                 }
                 break;
             default:
@@ -106,14 +120,11 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     public List<Cell> CellAcross { get; set; }
     public bool isConnect { get; set; }
 
-    private void FindCellSetLine(DotData dotData, List<Cell> cells)
+    private void FindCellSetLine(List<Cell> cells)
     {
-        var mouseWorldPos = Camera.main != null ? (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition) : Vector2.zero;
         var idDisMin = FindIdDisMin(cells);
-        var disMin = Vector3.Distance(CellAcross.Last().pos, mouseWorldPos);
-        
-        if(disMin > dotData.cell.cellSize * Mathf.Sqrt(2) / 2) return;
-        Debug.Log(disMin);
+
+        if(idDisMin == NotFoundIdMin) return;
         if (CellAcross.Find(c => c.id == idDisMin) != null)
         {
             CutLineConnect(idDisMin, CellAcross);
@@ -124,14 +135,25 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         {
             if(cells.Find(c => c.id == idDisMin).isDot)
             {
-                if (dotData.cell.id != idDisMin && Id == _gameModel.baseDots.Find(bd => bd.IdCell == idDisMin).IdDot)
-                    AddLineConnect(cells, idDisMin);
+                DrawLineToDot(idDisMin);
             }
             else
             {
-                AddLineConnect(cells, idDisMin);
+                DrawLine(idDisMin);
             }
         }
+    }
+
+    private void DrawLine(int idDisMin)
+    {
+        if(CellAcross.Count > 1 && CellAcross.Last().isDot) return;
+        AddLineConnect(_cells, idDisMin);
+    }
+
+    private void DrawLineToDot(int idDisMin)
+    {
+        if (_dotData.cell.id != idDisMin && Id == _gameModel.baseDots.Find(bd => bd.IdCell == idDisMin).IdDot)
+            AddLineConnect(_cells, idDisMin);
     }
 
     private void CheckCellHasLineConnect(int idDisMin)
@@ -164,8 +186,18 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         }
 
         if (lId.Last() != idDisMin) return false;
-        CutLineConnect(CellAcross[^2].id, CellAcross);
+        var disMin = Vector3.Distance(CellAcross.Last().pos, _cells.Find(c => c.id == idDisMin).pos);
+        if(CellAcross.Count > 1 && disMin > _dotData.cell.cellSize) return true;
+        
         lId.Remove(lId.First());
+        CutLineConnect(CellAcross[^2].id, CellAcross);
+        foreach (var l in lId)
+        {
+            if(CellAcross.Find(c => c.id == l) != null)
+            {
+                CutLineConnect(CellAcross[^2].id, CellAcross);
+            }
+        }
         foreach (var l in lId)
         {
             AddLineConnect(_cells, l);
@@ -180,9 +212,49 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         {
             CheckCellHasLineConnect(idDisMin);
             CellAcross.Add(cells.Find(c => c.id == idDisMin));
+            Debug.Log("AddLineConnect");
         }
         _lr.positionCount = CellAcross.Count;
         _lr.SetPosition(_lr.positionCount - 1, cells.Find(c => c.id == idDisMin).pos);
+    }
+
+    private void UpdateSquareInLine(List<Cell> cellAcross)
+    {
+        var squares = GetComponentsInChildren<SpriteRenderer>(true).ToList();
+        var id = 0;
+        foreach (var c in cellAcross)
+        {
+            if (squares.Count <= id)
+            {
+                var objS = Instantiate(square, c.pos, Quaternion.identity, transform);
+                objS.color = _dotData.color;
+                objS.ChangeAlpha(0.3f);
+            }
+            else
+            {
+                squares[id].Show();
+                squares[id].transform.position = c.pos;
+                squares[id].color = _dotData.color;
+                squares[id].ChangeAlpha(0.3f);
+            }
+            id++;
+        }
+
+        squares = GetComponentsInChildren<SpriteRenderer>(true).ToList();
+        for (int i = id; i < squares.Count; i++)
+        {
+            squares[i].Hide();
+        }
+        
+    }
+
+    private void HideAllSquare()
+    {
+        var squares = GetComponentsInChildren<SpriteRenderer>(true).ToList();
+        foreach (var s in squares.Where(s => s.gameObject.activeSelf))
+        {
+            s.Hide();
+        }
     }
 
     public void CutLineConnect(int idDisMin, List<Cell> cellAcross, bool isLineCutLine = false)
@@ -190,8 +262,11 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         var index = cellAcross.IndexOf(cellAcross.Find(c => c.id == idDisMin));
         if(index == cellAcross.Count - 1 && !isLineCutLine) return;
         cellAcross.RemoveRange(isLineCutLine? index : index + 1, isLineCutLine? cellAcross.Count - index : cellAcross.Count - index - 1);
+        UpdateSquareInLine(cellAcross);
         _lr.positionCount = cellAcross.Count;
         Debug.Log($"CheckCellHasLineConnect CutLineConnect: {idDisMin}");
+        if(CellAcross.Count <= 1)
+            HideAllSquare();
         SetMeshLine();
     }
 
@@ -205,8 +280,8 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     private int FindIdDisMin(List<Cell> cells)
     {
         var mouseWorldPos = Camera.main != null ? (Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition) : Vector2.zero;
-        float disMin = Vector3.Distance(cells.First().pos, mouseWorldPos);;
-        var id = cells.First().id;
+        float disMin = Vector3.Distance(cells.First().pos, mouseWorldPos);
+        var id = NotFoundIdMin;
         foreach (var c in cells)
         {
             var dis = Vector3.Distance(c.pos, mouseWorldPos);
@@ -214,7 +289,7 @@ public class LineConnectCell : MonoBehaviour, BaseLine
             disMin = dis;
             id = c.id;
         }
-        return id;
+        return disMin > _dotData.cell.cellSize * Mathf.Sqrt(2) / 2 ? NotFoundIdMin : id;
     }
 
     private int FindIdMinLastSecondLine(List<int> idLastSecondLine, int idDisMin)

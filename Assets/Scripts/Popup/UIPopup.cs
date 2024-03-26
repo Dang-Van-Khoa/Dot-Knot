@@ -4,15 +4,15 @@ using UnityEngine;
 [RequireComponent(typeof(AnimPopup))]
 public class UIPopup : MonoBehaviour
 {
-    private AnimPopup _animPopup;
+    protected AnimPopup animPopup;
 
-    private void Start()
+    protected virtual void Start()
     {
-        _animPopup = GetComponent<AnimPopup>();
+        animPopup = GetComponent<AnimPopup>();
     }
 
-    public void Close()
+    public void OnloadPopupComplete(Action<UIPopup> onLoadComplete)
     {
-        _animPopup.OnClose();
+        onLoadComplete.Invoke(this);
     }
 }
