@@ -8,6 +8,7 @@ public class GameModel : Singleton<GameModel>
 
     private const string LevelUnlock = "level_unlock";
     private const string StageUnlock = "Stage_unlock";
+    private const string GameData = "level_data_complete";
     public const int LevelMaxInStage = 30;
 
     public int maxStage;
@@ -70,4 +71,18 @@ public class GameModel : Singleton<GameModel>
     }
 
     public int StageShowView => Mathf.Min(CurrentStage + 30, maxStage);
+
+    private string _levelData = "";
+    public string LevelData
+    {
+        get => _levelData == "" ? PlayerPrefs.GetString(GameData, "") : _levelData;
+        set
+        {
+            _levelData = value;
+            PlayerPrefs.SetString(GameData, _levelData);
+        }
+    }
+
+    private Stage _stage;
+    public Stage Stage => _stage = new Stage(_levelData);
 }
