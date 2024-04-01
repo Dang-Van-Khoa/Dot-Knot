@@ -78,6 +78,14 @@ public static class Extension
                 Object.Destroy(((Transform) t).gameObject);
         }
     }
+    
+    public static void DestroyChildren(this Transform trans)
+    {
+        foreach (var t in trans)
+        {
+            Object.Destroy(((Transform) t).gameObject);
+        }
+    }
 
     public static void ChangeAlpha(this SpriteRenderer s, float f)
     {
@@ -108,7 +116,7 @@ public static class Extension
     {
         actTimeLeft.Invoke(timeLeft);
         var wait = new WaitForSeconds(1);
-        while (timeLeft > 0)
+        while (timeLeft >= 0)
         {
             yield return wait;
             timeLeft += 1;

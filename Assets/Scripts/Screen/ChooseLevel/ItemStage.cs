@@ -3,7 +3,7 @@ using EnhancedUI.EnhancedScroller;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ItemStage : MonoBehaviour
+public class ItemStage : EnhancedScrollerCellView
 {
     [SerializeField] private GameObject showLevel, showNotify;
     [SerializeField] private ItemLevel itemLevel;
@@ -15,6 +15,7 @@ public class ItemStage : MonoBehaviour
     {
         showLevel.SetActive(stage != KnotKey.NotShowMaxStage);
         showNotify.SetActive(stage == KnotKey.NotShowMaxStage);
+        content.DestroyChildren();
         if (stage != KnotKey.NotShowMaxStage)
         {
             for (int i = 0; i < LevelInStage(); i++)
@@ -22,9 +23,10 @@ public class ItemStage : MonoBehaviour
                 var objItemLevel = Instantiate(itemLevel, content);
                 objItemLevel.ShowView(i, stage);
             }
+            Debug.Log(LevelInStage());
         }
 
-        txtStage.text = $"STAGE - {stage + 1}";
+        //txtStage.text = $"STAGE - {stage + 1}";
     }
 
     private int LevelInStage()

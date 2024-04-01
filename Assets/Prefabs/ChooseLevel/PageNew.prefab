@@ -89,6 +89,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 224089144172786618}
+  - component: {fileID: 7512483173573088086}
   m_Layer: 5
   m_Name: PageNew
   m_TagString: Untagged
@@ -120,6 +121,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1080, y: 1500}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7512483173573088086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1639913427382215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a36b777053ff4fe7a21a968be30bdaf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cellIdentifier: 
+  showLevel: {fileID: 8241441478433349002}
+  showNotify: {fileID: 2799399952988350302}
+  itemLevel: {fileID: 1825872270731841894, guid: 6b22ffb65b499214bbfbadb23e04e5f8, type: 3}
+  content: {fileID: 4854025882271442503}
+  txtStage: {fileID: 0}
 --- !u!1 &1953723056025073
 GameObject:
   m_ObjectHideFlags: 0
@@ -308,7 +327,7 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 0
+  m_ChildAlignment: 4
   m_StartCorner: 0
   m_StartAxis: 0
   m_CellSize: {x: 150, y: 150}
@@ -473,5 +492,10 @@ PrefabInstance:
 --- !u!224 &2720516710748597497 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 224301304065431349, guid: e1d4efad76f7fbd4383404e3a8869296, type: 3}
+  m_PrefabInstance: {fileID: 2800631282610289612}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2799399952988350302 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1302082901023890, guid: e1d4efad76f7fbd4383404e3a8869296, type: 3}
   m_PrefabInstance: {fileID: 2800631282610289612}
   m_PrefabAsset: {fileID: 0}

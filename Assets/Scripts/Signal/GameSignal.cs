@@ -1,2 +1,2 @@
 public class WinGameSignals : ASignal{}
-public class ChooseLevelClick : ASignal<int>{}
+public class LevelShowSignals : ASignal<int>{}

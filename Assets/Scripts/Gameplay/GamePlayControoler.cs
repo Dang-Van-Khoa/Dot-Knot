@@ -17,11 +17,10 @@ public class GamePlayControoler : MonoBehaviour
     
     private readonly GameModel _gameModel = GameModel.Instance;
     private readonly WinGameSignals _winGameSignals = Signals.Get<WinGameSignals>();
+    private readonly LevelShowSignals _levelShowSignals = Signals.Get<LevelShowSignals>();
 
     private List<Cell> _cells;
     private LevelData _levelData;
-    private long _time;
-    private Coroutine _crTimeCount;
 
     private void ShowLevel(int levelShow)
     {
@@ -33,19 +32,17 @@ public class GamePlayControoler : MonoBehaviour
     private void OnEnable()
     {
         _winGameSignals.AddListener(OnWinGame);
+        _levelShowSignals.AddListener(ShowLevel);
     }
 
     private void OnDisable()
     {
         _winGameSignals.RemoveListener(OnWinGame);
+        _levelShowSignals.RemoveListener(ShowLevel);
     }
 
     private void InitData(int levelShow)
     {
-        _time = 0;
-        if(_crTimeCount != null) StopCoroutine(_crTimeCount);
-        _crTimeCount = StartCoroutine(_time.StartCountTimer(UpdateTime));
-        
         _gameModel.baseLines = new List<BaseLine>();
         _gameModel.baseDots = new List<BaseDot>();
         _gameModel.LevelShow = levelShow;
@@ -54,14 +51,9 @@ public class GamePlayControoler : MonoBehaviour
         grid.DrawGrid(DrawLineGrid);
     }
 
-    private void UpdateTime(long time)
-    {
-        _gameModel.timeUseInLevel = time;
-        txtTime.text = StringUtils.FormatTimeLeft(time);
-    }
-
     private void OnWinGame()
     {
+        _gameModel.LevelShow++;
         PopupManager.OpenPopup(PopupId.CompletionPopup, view =>
         {
             var p = view.Cast<LevelComplete>();
@@ -72,9 +64,7 @@ public class GamePlayControoler : MonoBehaviour
 
     private void NextLevel()
     {
-        _gameModel.LevelShow++;
         transform.DestroyChildrenActive();
-        ShowLevel(_gameModel.LevelShow);
     }
 
     private void ShowDot(LevelData levelData)

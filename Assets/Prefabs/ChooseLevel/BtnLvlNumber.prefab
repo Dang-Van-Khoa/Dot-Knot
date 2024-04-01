@@ -89,6 +89,7 @@ GameObject:
   - component: {fileID: 5931419230036156172}
   - component: {fileID: 5823213910038988320}
   - component: {fileID: 5826994126135434988}
+  - component: {fileID: 1825872270731841894}
   m_Layer: 0
   m_Name: BtnLvlNumber
   m_TagString: LevelButton
@@ -201,19 +202,24 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5823213910038988320}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: 
-        m_MethodName: onBtnClick
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
+--- !u!114 &1825872270731841894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5855117167348499647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 739d81faade04c5fbafd8cb3d1043a30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  txtLevel: {fileID: 5823298249272567400}
+  txtTime: {fileID: 5823361228892360272}
+  imgBgTime: {fileID: 5824197887852184688}
+  imgCircle: {fileID: 5823213910038988320}
+  btnChooseLevel: {fileID: 5826994126135434988}
 --- !u!1 &5855186212636750914
 GameObject:
   m_ObjectHideFlags: 0
