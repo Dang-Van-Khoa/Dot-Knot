@@ -15,6 +15,7 @@ public class ChooseLevel : BaseScreen, IEnhancedScrollerDelegate
     public void ShowStage()
     {
         _gameModel.maxStage = Mathf.CeilToInt(textData.ToString().Split().Length / 30f);
+        _gameModel.totalLevel = textData.ToString().Split().Length;
 
         _stage = new List<int>();
         for (var i = 0; i < _gameModel.StageShowView; i++)

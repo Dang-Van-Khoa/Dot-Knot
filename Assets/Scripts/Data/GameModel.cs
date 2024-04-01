@@ -12,6 +12,7 @@ public class GameModel : Singleton<GameModel>
     public const int LevelMaxInStage = 30;
 
     public int maxStage;
+    public int totalLevel;
     private int _currentStage = -1;
     public int CurrentStage
     {
@@ -46,7 +47,13 @@ public class GameModel : Singleton<GameModel>
                 if (CurrentStage > maxStage)
                 {
                     CurrentLevel = maxStage;
+                    return;
                 }
+                var currentStage = new StageComplete
+                {
+                    stage = CurrentStage
+                };
+                StageData.stageCompletes.Add(currentStage);
             }
         }
     }
@@ -60,6 +67,8 @@ public class GameModel : Singleton<GameModel>
             _levelShow = value;
             if (_levelShow > CurrentLevel)
             {
+                var levelComplete = new LevelInStageComplete(CurrentLevel, timeUseInLevel);
+                StageData.stageCompletes.Find(s => s.stage == CurrentStage).levelInStageComplete.Add(levelComplete);
                 CurrentLevel++;
                 if (CurrentLevel > LevelMaxInStage)
                 {
@@ -83,6 +92,7 @@ public class GameModel : Singleton<GameModel>
         }
     }
 
-    private Stage _stage;
-    public Stage Stage => _stage = new Stage(_levelData);
+    private StageData _stageData;
+    public StageData StageData => _stageData = new StageData(_levelData);
+    public long timeUseInLevel;
 }

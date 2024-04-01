@@ -13,23 +13,19 @@ public class GamePlayControoler : MonoBehaviour
     [SerializeField] private TextAsset textDataTutorial;
     [SerializeField] private LineRenderer lr;
     [SerializeField] private new Camera camera;
-    [SerializeField] private TextMeshPro txt;
+    [SerializeField] private TextMeshPro txt, txtTime;
     
     private readonly GameModel _gameModel = GameModel.Instance;
     private readonly WinGameSignals _winGameSignals = Signals.Get<WinGameSignals>();
 
     private List<Cell> _cells;
     private LevelData _levelData;
+    private long _time;
+    private Coroutine _crTimeCount;
 
     private void ShowLevel(int levelShow)
     {
-        _gameModel.baseLines = new List<BaseLine>();
-        _gameModel.baseDots = new List<BaseDot>();
-        _gameModel.LevelShow = levelShow;
-        _levelData = new LevelData(textData, levelShow);
-        var grid = new Grid(_levelData.edges, _levelData.edges, _levelData.cellsize, Vector2.one * -(_levelData.edges * _levelData.cellsize / 2f));
-        grid.DrawGrid(DrawLineGrid);
-
+        InitData(levelShow);
         AddCell(_levelData);
         ShowDot(_levelData);
     }
@@ -42,6 +38,26 @@ public class GamePlayControoler : MonoBehaviour
     private void OnDisable()
     {
         _winGameSignals.RemoveListener(OnWinGame);
+    }
+
+    private void InitData(int levelShow)
+    {
+        _time = 0;
+        if(_crTimeCount != null) StopCoroutine(_crTimeCount);
+        _crTimeCount = StartCoroutine(_time.StartCountTimer(UpdateTime));
+        
+        _gameModel.baseLines = new List<BaseLine>();
+        _gameModel.baseDots = new List<BaseDot>();
+        _gameModel.LevelShow = levelShow;
+        _levelData = new LevelData(textData, levelShow);
+        var grid = new Grid(_levelData.edges, _levelData.edges, _levelData.cellsize, Vector2.one * -(_levelData.edges * _levelData.cellsize / 2f));
+        grid.DrawGrid(DrawLineGrid);
+    }
+
+    private void UpdateTime(long time)
+    {
+        _gameModel.timeUseInLevel = time;
+        txtTime.text = StringUtils.FormatTimeLeft(time);
     }
 
     private void OnWinGame()

@@ -91,4 +91,28 @@ public static class Extension
         var t = mono as T;
         return t;
     }
+    
+    public static IEnumerator StartCountDownTimer(this long timeLeft, Action<long> actTimeLeft)
+    {
+        actTimeLeft.Invoke(timeLeft);
+        var wait = new WaitForSeconds(1);
+        while (timeLeft > 0)
+        {
+            yield return wait;
+            timeLeft -= 1;
+            actTimeLeft.Invoke(timeLeft);
+        }
+    }
+    
+    public static IEnumerator StartCountTimer(this long timeLeft, Action<long> actTimeLeft)
+    {
+        actTimeLeft.Invoke(timeLeft);
+        var wait = new WaitForSeconds(1);
+        while (timeLeft > 0)
+        {
+            yield return wait;
+            timeLeft += 1;
+            actTimeLeft.Invoke(timeLeft);
+        }
+    }
 }

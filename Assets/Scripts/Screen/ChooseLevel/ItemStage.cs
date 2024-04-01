@@ -17,13 +17,18 @@ public class ItemStage : MonoBehaviour
         showNotify.SetActive(stage == KnotKey.NotShowMaxStage);
         if (stage != KnotKey.NotShowMaxStage)
         {
-            for (int i = 0; i < GameModel.LevelMaxInStage; i++)
+            for (int i = 0; i < LevelInStage(); i++)
             {
                 var objItemLevel = Instantiate(itemLevel, content);
-                objItemLevel.ShowView(i);
+                objItemLevel.ShowView(i, stage);
             }
         }
 
         txtStage.text = $"STAGE - {stage + 1}";
+    }
+
+    private int LevelInStage()
+    {
+        return _gameModel.CurrentStage < _gameModel.maxStage ? GameModel.LevelMaxInStage : _gameModel.totalLevel;
     }
 }
