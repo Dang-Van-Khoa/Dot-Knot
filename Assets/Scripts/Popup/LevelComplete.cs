@@ -20,7 +20,6 @@ public class LevelComplete : UIPopup
     public void Confirm(Action confirm)
     {
         _confirm = confirm;
-        Signals.Get<LevelShowSignals>().Dispatch(GameModel.Instance.LevelShow + GameModel.Instance.StageShow * GameModel.LevelMaxInStage);
     }
     
     public void Close(Action close)

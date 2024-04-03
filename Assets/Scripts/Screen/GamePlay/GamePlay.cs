@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,12 +6,18 @@ using UnityEngine.UI;
 public class GamePlay : BaseScreen
 {
     [SerializeField] private Text txtTime, txtLevel;
+    [SerializeField] private Button btnPause;
     
     private readonly LevelShowSignals _levelShowSignals = Signals.Get<LevelShowSignals>();
     private readonly GameModel _gameModel = GameModel.Instance;
     private long _time;
     private Coroutine _crTimeCount;
-    
+
+    private void Start()
+    {
+        btnPause.onClick.AddListener(OpenPopupPause);
+    }
+
     private void OnEnable()
     {
         _levelShowSignals.AddListener(ShowView);
@@ -32,5 +39,10 @@ public class GamePlay : BaseScreen
     {
         _gameModel.timeUseInLevel = time;
         txtTime.text = StringUtils.FormatTimeLeft(time);
+    }
+
+    private void OpenPopupPause()
+    {
+        PopupManager.OpenPopup(PopupId.PausePopup);
     }
 }

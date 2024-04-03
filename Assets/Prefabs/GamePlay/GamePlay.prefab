@@ -55,6 +55,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   txtTime: {fileID: 18683269448823249}
   txtLevel: {fileID: 18683269448823134}
+  btnPause: {fileID: 18683269448823127}
 --- !u!1 &18683269448823856
 GameObject:
   m_ObjectHideFlags: 0
@@ -5000,7 +5001,7 @@ GameObject:
   - component: {fileID: 18683269448824679}
   - component: {fileID: 18683269448824385}
   m_Layer: 5
-  m_Name: BtnBack
+  m_Name: BtnPause
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

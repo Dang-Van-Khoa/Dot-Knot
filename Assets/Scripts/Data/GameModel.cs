@@ -51,9 +51,12 @@ public class GameModel : Singleton<GameModel>
                 }
                 var currentStage = new StageComplete
                 {
-                    stage = CurrentStage
+                    stage = CurrentStage,
+                    levelInStageComplete = new List<LevelInStageComplete>()
                 };
-                StageData.stageCompletes.Add(currentStage);
+                _stageData = new StageData(LevelData);
+                _stageData.stageCompletes.Add(currentStage);
+                LevelData = _stageData.ToJson();
             }
         }
     }
@@ -68,7 +71,10 @@ public class GameModel : Singleton<GameModel>
             if (_levelShow > CurrentLevel)
             {
                 var levelComplete = new LevelInStageComplete(CurrentLevel, timeUseInLevel);
-                StageData.stageCompletes.Find(s => s.stage == CurrentStage).levelInStageComplete.Add(levelComplete);
+                _stageData = new StageData(LevelData);
+                _stageData.stageCompletes.Find(s => s.stage == CurrentStage).levelInStageComplete.Add(levelComplete);
+                LevelData = _stageData.ToJson();
+                Debug.Log($"data game: {LevelData}");
                 CurrentLevel++;
                 if (CurrentLevel > LevelMaxInStage)
                 {
@@ -79,7 +85,7 @@ public class GameModel : Singleton<GameModel>
         }
     }
 
-    public int StageShowView => Mathf.Min(CurrentStage + 30, maxStage);
+    public int StageShowView => Mathf.Min(CurrentStage + KnotKey.StageShow, maxStage);
 
     private string _levelData = "";
     public string LevelData
@@ -93,6 +99,6 @@ public class GameModel : Singleton<GameModel>
     }
 
     private StageData _stageData;
-    public StageData StageData => _stageData = new StageData(_levelData);
+    public StageData StageData => _stageData = new StageData(LevelData);
     public long timeUseInLevel;
 }

@@ -5386,6 +5386,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   btnPlay: {fileID: 117833343746488707}
+  btnDailyChallenge: {fileID: 117833343746488806}
+  btnMoreGame: {fileID: 117833343746488826}
+  sideLeft: {fileID: 117833343746488439}
+  sideRight: {fileID: 117833343746488397}
 --- !u!1 &117833343746488545
 GameObject:
   m_ObjectHideFlags: 0

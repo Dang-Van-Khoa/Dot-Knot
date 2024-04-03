@@ -13,6 +13,6 @@ public class UIPopup : MonoBehaviour
 
     public void OnloadPopupComplete(Action<UIPopup> onLoadComplete)
     {
-        onLoadComplete.Invoke(this);
+        onLoadComplete?.Invoke(this);
     }
 }

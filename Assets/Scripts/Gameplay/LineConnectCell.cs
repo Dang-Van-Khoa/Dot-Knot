@@ -123,8 +123,10 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     private void FindCellSetLine(List<Cell> cells)
     {
         var idDisMin = FindIdDisMin(cells);
-
         if(idDisMin == NotFoundIdMin) return;
+        var disMin = Vector3.Distance(CellAcross.Last().pos, _cells.Find(c => c.id == idDisMin).pos);
+        if(disMin > _dotData.cell.cellSize) return;
+        Debug.Log(idDisMin);
         if (CellAcross.Find(c => c.id == idDisMin) != null)
         {
             CutLineConnect(idDisMin, CellAcross);
@@ -173,6 +175,7 @@ public class LineConnectCell : MonoBehaviour, BaseLine
     {
         if (!CellAcross.Last().isDot) return false;
         var idDisMin = FindIdDisMin(_cells);
+        if (idDisMin == NotFoundIdMin) return false;
         if (_cells.Find(c => c.id == idDisMin).isDot) return false;
         if (idDisMin == CellAcross.Last().id) return false;
         if (CellAcross.Count < 2) return false;
@@ -285,7 +288,7 @@ public class LineConnectCell : MonoBehaviour, BaseLine
         foreach (var c in cells)
         {
             var dis = Vector3.Distance(c.pos, mouseWorldPos);
-            if (!(dis < disMin)) continue;
+            if (!(dis <= disMin)) continue;
             disMin = dis;
             id = c.id;
         }

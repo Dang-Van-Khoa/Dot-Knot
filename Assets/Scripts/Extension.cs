@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -122,5 +124,20 @@ public static class Extension
             timeLeft += 1;
             actTimeLeft.Invoke(timeLeft);
         }
+    }
+    
+    public static int IndexOfMinCompareTo(this List<float> self, float value)
+    {
+        var min = self.Max();
+        int minIndex = 0;
+        
+        for (int i = 0; i < self.Count; ++i) {
+            if (self[i] - value < min) {
+                min = Mathf.Abs(self[i] - value);
+                minIndex = i;
+            }
+        }
+
+        return minIndex;
     }
 }

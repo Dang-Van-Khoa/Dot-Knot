@@ -13,7 +13,7 @@ public class GamePlayControoler : MonoBehaviour
     [SerializeField] private TextAsset textDataTutorial;
     [SerializeField] private LineRenderer lr;
     [SerializeField] private new Camera camera;
-    [SerializeField] private TextMeshPro txt, txtTime;
+    [SerializeField] private TextMeshPro txt;
     
     private readonly GameModel _gameModel = GameModel.Instance;
     private readonly WinGameSignals _winGameSignals = Signals.Get<WinGameSignals>();
@@ -24,6 +24,7 @@ public class GamePlayControoler : MonoBehaviour
 
     private void ShowLevel(int levelShow)
     {
+        transform.DestroyChildrenActive();
         InitData(levelShow);
         AddCell(_levelData);
         ShowDot(_levelData);
@@ -31,6 +32,7 @@ public class GamePlayControoler : MonoBehaviour
 
     private void OnEnable()
     {
+        Debug.Log($"data game: {_gameModel.LevelData}");
         _winGameSignals.AddListener(OnWinGame);
         _levelShowSignals.AddListener(ShowLevel);
     }
@@ -64,7 +66,7 @@ public class GamePlayControoler : MonoBehaviour
 
     private void NextLevel()
     {
-        transform.DestroyChildrenActive();
+        Signals.Get<LevelShowSignals>().Dispatch(_gameModel.LevelShow + _gameModel.StageShow * GameModel.LevelMaxInStage);
     }
 
     private void ShowDot(LevelData levelData)

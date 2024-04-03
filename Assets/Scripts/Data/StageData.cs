@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using UnityEngine;
 
 
 public class StageData : ADataRequest
 {
     public List<StageComplete> stageCompletes;
 
-    public StageData(string data)
+    public StageData(string data = "")
     {
         stageCompletes = new List<StageComplete>();
 
@@ -16,7 +17,8 @@ public class StageData : ADataRequest
         {
             var currentStage = new StageComplete
             {
-                stage = 0
+                stage = 0,
+                levelInStageComplete = new List<LevelInStageComplete>()
             };
             stageCompletes.Add(currentStage);
             return;
@@ -34,14 +36,15 @@ public class StageData : ADataRequest
 public class StageComplete
 {
     public int stage;
-    public List<LevelInStageComplete> levelInStageComplete = new List<LevelInStageComplete>();
+    public List<LevelInStageComplete> levelInStageComplete;
 
     public StageComplete(JToken levelData = null)
     {
         if (levelData != null)
         {
-            stage = int.Parse(levelData["stage"]!.ToString());
             levelInStageComplete = new List<LevelInStageComplete>();
+            stage = int.Parse(levelData["stage"]!.ToString());
+            
             foreach (var l in levelData["levelInStageComplete"]!.ToList())
             {
                 var lIS = new LevelInStageComplete(int.Parse(l["level"]!.ToString()),
